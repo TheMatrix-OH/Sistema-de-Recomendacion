@@ -29,5 +29,5 @@ if __name__ == "__main__":
         n_epochs=30
     )
 
-    experiment.run(R_train, R_val, R_test)
+    experiment.run(R_train, R_val)
     experiment.plot()

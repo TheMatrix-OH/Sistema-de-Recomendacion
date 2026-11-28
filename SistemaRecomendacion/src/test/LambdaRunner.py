@@ -37,16 +37,16 @@ class LambdaRunner:
         self.summary = None
 
 
-    def run(self, R_train, R_val, R_test):
+    def run(self, R_train, R_val):
         self.results = []
 
-        self.test_baseline(R_test, R_train, R_val)
+        self.test_baseline(R_train, R_val)
 
         for lambda_value in self.lambda_values:
             print(f"\n========== lambda = {lambda_value} ==========")
             for seed in self.seeds:
-                self.test_sgd(R_test, R_train, R_val, lambda_value, seed)
-                self.test_als(R_test, R_train, R_val, lambda_value, seed)
+                self.test_sgd(R_train, R_val, lambda_value, seed)
+                self.test_als(R_train, R_val, lambda_value, seed)
 
         results_df = self.save_results()
 
@@ -57,7 +57,7 @@ class LambdaRunner:
         return self.summary
 
 
-    def test_baseline(self, R_test, R_train, R_val):
+    def test_baseline(self, R_train, R_val):
         print("\n========== BASELINE ==========")
 
         baseline = Baseline(damping=self.damping)
@@ -66,13 +66,13 @@ class LambdaRunner:
         baseline.fit(R_train, R_val, False)
         elapsed = time.perf_counter() - start
 
-        baseline_rmse = baseline.calculate_rmse(R_test)
-        print(f"Baseline -> Test RMSE: {baseline_rmse:.4f}")
+        baseline_rmse = baseline.calculate_rmse(R_val)
+        print(f"Baseline -> Validation RMSE: {baseline_rmse:.4f}")
 
         self.append_result("Baseline", elapsed, np.nan, np.nan, baseline_rmse)
 
 
-    def test_sgd(self, R_test, R_train, R_val, lambda_value, seed):
+    def test_sgd(self, R_train, R_val, lambda_value, seed):
         print(f"\nSGD | lambda={lambda_value} | seed={seed}")
 
         sgd_model = SGD(
@@ -87,13 +87,13 @@ class LambdaRunner:
         sgd_model.fit(R_train, R_val, False)
         elapsed = time.perf_counter() - start
 
-        test_rmse = sgd_model.calculate_rmse(R_test)
-        print(f"Test RMSE: {test_rmse:.4f}")
+        val_rmse = sgd_model.calculate_rmse(R_val)
+        print(f"Validation RMSE: {val_rmse:.4f}")
 
-        self.append_result("SGD", elapsed, lambda_value, seed, test_rmse)
+        self.append_result("SGD", elapsed, lambda_value, seed, val_rmse)
 
 
-    def test_als(self, R_test, R_train, R_val, lambda_value, seed):
+    def test_als(self, R_train, R_val, lambda_value, seed):
         print(f"\nALS | lambda={lambda_value} | seed={seed}")
 
         als_model = ALS(
@@ -107,19 +107,19 @@ class LambdaRunner:
         als_model.fit(R_train, R_val, False)
         elapsed = time.perf_counter() - start
 
-        test_rmse = als_model.calculate_rmse(R_test)
+        val_rmse = als_model.calculate_rmse(R_val)
 
-        print(f"Test RMSE: {test_rmse:.4f}")
+        print(f"Validation RMSE: {val_rmse:.4f}")
 
-        self.append_result("ALS", elapsed, lambda_value, seed, test_rmse)
+        self.append_result("ALS", elapsed, lambda_value, seed, val_rmse)
 
 
-    def append_result(self, method, elapsed, lambda_value, seed, test_rmse):
+    def append_result(self, method, elapsed, lambda_value, seed, val_rmse):
         self.results.append({
             "method": method,
             "lambda": lambda_value,
             "seed": seed,
-            "test_rmse": test_rmse,
+            "val_rmse": val_rmse,
             "time": elapsed
         })
 
@@ -140,7 +140,7 @@ class LambdaRunner:
     def make_summary(self, results_df: DataFrame):
         summary = (
             results_df[results_df["method"] != "Baseline"]
-            .groupby(["method", "lambda"])["test_rmse"]
+            .groupby(["method", "lambda"])["val_rmse"]
             .agg(["mean", "std"])
             .reset_index()
         )
@@ -160,7 +160,7 @@ class LambdaRunner:
             {
                 "method": "Baseline",
                 "lambda": lambda_value,
-                "mean_rmse": baseline_row["test_rmse"],
+                "mean_rmse": baseline_row["val_rmse"],
                 "std_rmse": 0.0
             }
             for lambda_value in self.lambda_values
@@ -216,7 +216,7 @@ class LambdaRunner:
             )
 
         plt.xlabel("Parámetro de regularización (lambda)")
-        plt.ylabel("Test RMSE")
+        plt.ylabel("Validation RMSE")
         plt.title("Lambda Runner: RMSE según la regularización")
         plt.xticks(self.lambda_values)
         plt.grid(True, alpha=0.3)

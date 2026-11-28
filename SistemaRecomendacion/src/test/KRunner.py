@@ -39,16 +39,16 @@ class KRunner:
         self.summary = None
 
 
-    def run(self, R_train, R_val, R_test):
+    def run(self, R_train, R_val):
         self.results = []
 
-        self.test_baseline(R_test, R_train, R_val)
+        self.test_baseline(R_train, R_val)
 
         for k in self.k_values:
             print(f"\n========== k = {k} ==========")
             for seed in self.seeds:
-                self.test_sgd(R_test, R_train, R_val, k, seed)
-                self.test_als(R_test, R_train, R_val, k, seed)
+                self.test_sgd(R_train, R_val, k, seed)
+                self.test_als(R_train, R_val, k, seed)
 
         results_df = self.save_results()
 
@@ -59,7 +59,7 @@ class KRunner:
         return self.summary
 
 
-    def test_baseline(self, R_test, R_train, R_val):
+    def test_baseline(self, R_train, R_val):
         print("\n========== BASELINE ==========")
 
         baseline = Baseline(damping=self.damping)
@@ -68,13 +68,13 @@ class KRunner:
         baseline.fit(R_train, R_val, False)
         elapsed = time.perf_counter() - start
 
-        baseline_rmse = baseline.calculate_rmse(R_test)
-        print(f"Baseline -> Test RMSE: {baseline_rmse:.4f}")
+        baseline_rmse = baseline.calculate_rmse(R_val)
+        print(f"Baseline -> Validation RMSE: {baseline_rmse:.4f}")
 
         self.append_result("Baseline", elapsed, np.nan, np.nan, baseline_rmse)
 
 
-    def test_sgd(self, R_test, R_train, R_val, k, seed):
+    def test_sgd(self, R_train, R_val, k, seed):
         print(f"\nSGD | k={k} | seed={seed}")
 
         sgd_model = SGD(k, self.sgd_lr, self.sgd_reg, self.n_epochs, seed)
@@ -83,13 +83,13 @@ class KRunner:
         sgd_model.fit(R_train, R_val, False)
         elapsed = time.perf_counter() - start
 
-        test_rmse = sgd_model.calculate_rmse(R_test)
-        print(f"Test RMSE: {test_rmse:.4f}")
+        val_rmse = sgd_model.calculate_rmse(R_val)
+        print(f"Validation RMSE: {val_rmse:.4f}")
 
-        self.append_result("SGD", elapsed, k, seed, test_rmse)
+        self.append_result("SGD", elapsed, k, seed, val_rmse)
 
 
-    def test_als(self, R_test, R_train, R_val, k, seed):
+    def test_als(self, R_train, R_val, k, seed):
         print(f"\nALS | k={k} | seed={seed}")
 
         als_model = ALS(k, self.als_reg, self.n_epochs, seed)
@@ -98,18 +98,18 @@ class KRunner:
         als_model.fit(R_train, R_val, False)
         elapsed = time.perf_counter() - start
 
-        test_rmse = als_model.calculate_rmse(R_test)
-        print(f"Test RMSE: {test_rmse:.4f}")
+        val_rmse = als_model.calculate_rmse(R_val)
+        print(f"Validation RMSE: {val_rmse:.4f}")
 
-        self.append_result("ALS", elapsed, k, seed, test_rmse)
+        self.append_result("ALS", elapsed, k, seed, val_rmse)
 
 
-    def append_result(self, method, elapsed, k, seed, test_rmse):
+    def append_result(self, method, elapsed, k, seed, val_rmse):
         self.results.append({
             "method": method,
             "k": k,
             "seed": seed,
-            "test_rmse": test_rmse,
+            "val_rmse": val_rmse,
             "time": elapsed
         })
 
@@ -130,7 +130,7 @@ class KRunner:
     def make_summary(self, results_df: DataFrame):
         summary = (
             results_df[results_df["method"] != "Baseline"]
-            .groupby(["method", "k"])["test_rmse"]
+            .groupby(["method", "k"])["val_rmse"]
             .agg(["mean", "std"])
             .reset_index()
         )
@@ -150,7 +150,7 @@ class KRunner:
             {
                 "method": "Baseline",
                 "k": k,
-                "mean_rmse": baseline_row["test_rmse"],
+                "mean_rmse": baseline_row["val_rmse"],
                 "std_rmse": 0.0
             }
             for k in self.k_values
@@ -206,7 +206,7 @@ class KRunner:
             )
 
         plt.xlabel("Número de factores latentes (k)")
-        plt.ylabel("Test RMSE")
+        plt.ylabel("Validation RMSE")
         plt.title("K Runner: RMSE según el número de factores")
         plt.xticks(self.k_values)
         plt.grid(True, alpha=0.3)
