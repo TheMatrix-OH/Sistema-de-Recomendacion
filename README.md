@@ -30,7 +30,7 @@ Para garantizar comparaciones justas y reproducibles entre el modelo base y toda
 - **Origen de los datos:** Se utiliza el conjunto de datos público **MovieLens 100K**, recopilado por **GroupLens Research** (Universidad de Minnesota) y disponible oficialmente en [https://grouplens.org/datasets/movielens/100k/](https://grouplens.org/datasets/movielens/100k/).
 - El dataset consta de $100.000$ valoraciones explícitas (escala de $1$ a $5$ estrellas) realizadas por $943$ usuarios sobre $1.682$ películas (ubicado en `SistemaRecomendacion/src/resources/ml-100k`).
 - La partición oficial `u1.base` ($80.000$ valoraciones) se divide en entrenamiento ($72.000$) y validación ($8.000$), reservando `u1.test` ($20.000$ valoraciones) para la evaluación final.
-- Se evalúa el impacto de la dimensión latente con $k = [2, 5, 10, 15, 20, 25]$ y el parámetro de regularización con $\lambda = [0.05, 0.1, 0.5, 1.0, 5.0, 10.0]$.
+- Se evalúa el impacto de la dimensión latente con $k = [5,10,20]$ y el parámetro de regularización con $\lambda = [0.05, 0.1, 0.5, 1.0, 5.0, 10.0]$.
 - Todas las configuraciones utilizan semillas deterministas: la partición de datos y el entrenamiento principal se inicializan con la semilla `42`, y los experimentos de sensibilidad se repiten con las semillas `[21, 42, 123]` para obtener media y desviación típica.
 
 ## 3. Instrucciones de Instalación y Ejecución
