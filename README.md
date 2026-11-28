@@ -43,7 +43,7 @@ Para ejecutar los experimentos completos:
 3. Marca la carpeta `SistemaRecomendacion/src` como **Sources Root** en PyCharm.
 4. Ejecuta los siguientes módulos según el experimento que desees reproducir:
    - **`src/main/Main.py`**: Entrena **SGD**, **ALS** y **Baseline** durante 30 épocas, imprime en terminal la comparativa de `Test RMSE`, `Precision@10`, `NDCG@10`, tiempos de ejecución y el Top 5 de películas recomendadas, y genera **`convergence_results.csv`** y **`convergence_plot.png`** en `src/main/results/`.
-   - **`src/test/KMain.py`**: Ejecuta el estudio de sensibilidad sobre la dimensión latente $k$ con múltiples semillas, generando **`experiment_a_results.csv`**, **`experiment_a_summary.csv`** y **`experiment_a_plot.png`** en `src/test/results/`.
+   - **`src/test/KMain.py`**: Ejecuta el estudio de sensibilidad sobre la dimensión latente $k$ con múltiples semillas, generando **`k_results.csv`**, **`k_summary.csv`** y **`k_plot.png`** en `src/test/results/`.
    - **`src/test/LambdaMain.py`**: Ejecuta el estudio de sensibilidad sobre la regularización $\lambda$, generando **`lambda_results.csv`**, **`lambda_summary.csv`** y **`lambda_plot.png`** en `src/test/results/`.
 
 ## 4. Ejemplo de Resultados
