@@ -50,7 +50,7 @@ Para ejecutar los experimentos completos:
 <img width="3000" height="1800" alt="convergence_plot" src="https://github.com/user-attachments/assets/df1f7f4d-3d46-4c94-9b13-eb6b5b1d0f04" />
 <img width="2700" height="1800" alt="lambda_plot" src="https://github.com/user-attachments/assets/a0d6e8a8-d222-4b16-8a10-b89e217a379a" />
 <img width="2700" height="1800" alt="k_plot" src="https://github.com/user-attachments/assets/05ac7336-0f13-4f2a-8409-120847f14ae5" />
-
+<img width="760" height="93" alt="image" src="https://github.com/user-attachments/assets/3e87d370-669f-4725-b84c-eaae817a4a88" />
 
 ## 5. Conclusiones
 A partir de las gráficas obtenidas y de la evaluación final sobre el conjunto de test, se extraen las siguientes conclusiones:
