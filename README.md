@@ -17,13 +17,13 @@ Donde:
 
 Se implementan desde cero en **Python** dos métodos de optimización: **Descenso por Gradiente Estocástico (SGD)** y **Mínimos Cuadrados Alternados (ALS)**, comparando su velocidad de convergencia, escalabilidad, calidad de predicción (**RMSE**) y métricas de ranking (**Precision@10** y **NDCG@10**) frente a un modelo de referencia no personalizado (**Baseline**) basado en la media amortiguada de cada película:
 
-$$\bar{r}_i = \frac{\sum_{u \in U_i} r_{ui} + 10 \cdot \mu}{|U_i| + 10}$$
+$$\bar{r}_i = \frac{\sum_{u \in U_i} r_{ui} + d \cdot \mu}{|U_i| + d}$$
 
 Donde:
 - $\bar{r}_i$: Puntuación media amortiguada estimada para la película $i$.
 - $U_i$ y $|U_i|$: Conjunto y número total de usuarios que han valorado la película $i$ en entrenamiento.
 - $\mu$: Valoración media global de todas las películas del conjunto de entrenamiento ($\mu \approx 3.53$).
-- $10$: Factor de amortiguación (*damping* $m = 10$) que suaviza las películas con muy pocas valoraciones hacia la media global.
+- $d$: Factor de amortiguación (*damping* $m = 10$) que suaviza las películas con muy pocas valoraciones hacia la media global.
 
 ## 2. Conjunto de Datos y Reproducibilidad
 Para garantizar comparaciones justas y reproducibles entre el modelo base y todas las configuraciones evaluadas:
