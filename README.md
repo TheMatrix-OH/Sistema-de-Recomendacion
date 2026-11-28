@@ -47,12 +47,23 @@ Para ejecutar los experimentos completos:
    - **`src/test/LambdaMain.py`**: Ejecuta el estudio de sensibilidad sobre la regularización $\lambda$, generando **`lambda_results.csv`**, **`lambda_summary.csv`** y **`lambda_plot.png`** en `src/test/results/`.
 
 ## 4. Ejemplo de Resultados
+<img width="3000" height="1800" alt="convergence_plot" src="https://github.com/user-attachments/assets/df1f7f4d-3d46-4c94-9b13-eb6b5b1d0f04" />
+<img width="2700" height="1800" alt="lambda_plot" src="https://github.com/user-attachments/assets/a0d6e8a8-d222-4b16-8a10-b89e217a379a" />
+<img width="2700" height="1800" alt="k_plot" src="https://github.com/user-attachments/assets/05ac7336-0f13-4f2a-8409-120847f14ae5" />
 
-<img width="900" alt="Curva de convergencia por época" src="SistemaRecomendacion/src/main/results/convergence_plot.png" />
-<img width="900" alt="Sensibilidad al número de factores latentes k" src="SistemaRecomendacion/src/test/results/experiment_a_plot.png" />
-<img width="900" alt="Sensibilidad al parámetro de regularización lambda" src="SistemaRecomendacion/src/test/results/lambda_plot.png" />
 
 ## 5. Conclusiones
-Los resultados experimentales permiten concluir que ambos métodos de factorización de matrices superan de forma consistente al modelo de referencia (**Baseline**, `Test RMSE = 1.0443`), demostrando el valor de personalizar las recomendaciones mediante factores latentes. **SGD** alcanza la mayor precisión en la predicción de nota exacta (`Test RMSE = 0.9474` con $k=20, \lambda=0.05$) al penalizar la regularización observación a observación, pero requiere más épocas para converger y presenta un mayor tiempo de ejecución en Python (~45 s) debido a su actualización secuencial muestra a muestra.
+A partir de las gráficas obtenidas y de la evaluación final sobre el conjunto de test, se extraen las siguientes conclusiones:
 
-Por su parte, **ALS** converge en apenas 5–10 épocas con un tiempo de cómputo 3.5 veces menor (~12.7 s) gracias a la resolución vectorizada de sistemas lineales en cada subproblema, y obtiene las mejores métricas de ordenación de recomendaciones (**`Precision@10 = 0.2156`** y **`NDCG@10 = 0.2523`** con $\lambda=10.0$), al penalizar con mayor intensidad películas con pocas valoraciones y priorizar títulos consolidados de alta afinidad.
+1. **Convergencia y velocidad de entrenamiento (`convergence_plot.png`):**  
+   **ALS** presenta una convergencia inicial muy rápida, reduciendo drásticamente el error entre las épocas 1 y 4 y siendo el mas rapido en terminar, aunque mostrando una mayor brecha entre el error de entrenamiento y el de test lo que supone mayor riesgo de overfitting. Por el contrario, **SGD** desciende de forma más constante a lo largo de las épocas y requiere de mucho más tiempo, pero su error es menor y generaliza mejor.
+
+2. **Efecto del número de factores latentes (`k_plot.png`):**  
+   En general, los valores $k$ no afectan mucho en los algoritmos, aun así, ambos algoritmos superan de forma consistente al **Baseline** para todos los valores evaluados ($k \in [5, 10, 20]$) y presentan bigotes de desviación típica muy estrechos entre semillas, lo que confirma su robustez frente a la inicialización aleatoria. Mientras que **SGD** aprovecha el aumento de dimensión latente para reducir ligeramente su error a costa de una mayor desviación tipica, **ALS** alcanza su mejor ajuste en dimensiones bajas y experimenta un ligero aumento del error en test al incrementar $k$ debido al mayor número de parámetros libres en cada subproblema lineal.
+
+3. **Sensibilidad opuesta a la regularización (`lambda_plot.png`):**  
+   Se aprecia un evidente cruce de curvas que refleja cómo actúa la penalización $L_2$ en cada algoritmo. En **SGD**, donde $\lambda$ se aplica en cada observación individual, el óptimo se logra en valores bajos, mientras que valores altos provocan un subajuste severo al encoger las matrices $P$ y $Q$ hacia cero. En cambio, en **ALS** la matriz $Q_u^T Q_u$ acumula todas las valoraciones de cada usuario/película, por lo que valores bajos sufren un fuerte sobreajuste y se requieren penalizaciones altas para batir al `Baseline`.
+
+
+4. **Compromiso entre precisión de nota (RMSE) y calidad de recomendación (Top-10):**  
+Los resultados finales en test demuestran que ambos métodos superan al **Baseline** en precision y RMSE, pero destacan en objetivos distintos: **SGD** es superior cuando el objetivo es predecir la calificación exacta de una película, mientras que **ALS** es claramente superior para generar listas de recomendación, ya que su regularización $\lambda = 10.0$ penaliza las películas con pocas valoraciones y prioriza en las primeras posiciones títulos consolidados de alta afinidad para el usuario.
