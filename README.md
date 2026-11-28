@@ -4,6 +4,8 @@
 **Institución:** Universidad de Las Palmas de Gran Canaria (ULPGC)
 
 ## 1. Descripción del Proyecto
+Un sistema de recomendación puede plantearse como el problema de completar una matriz usuarios × productos de la que solo se conocen unas pocas valoraciones. Se aproxima esa matriz como producto de dos matrices de baja dimensión minimizando el error regularizado, un problema no convexo que se resuelve con métodos como mínimos cuadrados alternados (ALS) o SGD.
+
 Este estudio aborda el problema de completar una matriz dispersa de valoraciones ($\text{usuarios} \times \text{películas}$) aproximándola mediante el producto de dos matrices de factores latentes de baja dimensión ($R \approx P Q^T$). Se plantea como un problema de optimización no convexo que minimiza el error cuadrático regularizado ($L_2$):
 
 $$\min_{P, Q} \sum_{(u, i) \in \mathcal{K}} \left(r_{ui} - p_u q_i^T\right)^2 + \lambda \left(\sum_u \|p_u\|_2^2 + \sum_i \|q_i\|_2^2\right)$$
