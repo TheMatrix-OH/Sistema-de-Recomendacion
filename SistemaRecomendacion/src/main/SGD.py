@@ -51,7 +51,7 @@ class SGD(BaseMatrixFactorization):
             if R_val is not None:
                 test_rmse = self.calculate_rmse(R_val)
                 self.history['val_rmse'].append(test_rmse)
-                test_str = f" | Test RMSE: {test_rmse:.4f}"
+                test_str = f" | Val RMSE: {test_rmse:.4f}"
 
             if verbose:
                 print(f"[SGD] Época {epoch:2d}/{self.n_epochs} ({elapsed:.2f}s) - "

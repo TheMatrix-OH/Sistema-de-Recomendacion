@@ -25,21 +25,21 @@ def load_data():
 def train_sgd():
     print("--- Entrenando SGD ---")
     sgd_model = SGD(n_factors=20, lr=0.005, reg=0.05, n_epochs=30, seed=42)
-    sgd_model.fit(R_train, R_val=R_test)
+    sgd_model.fit(R_train, R_val=R_val)
     return sgd_model
 
 
 def train_als():
     print("\n--- Entrenando ALS ---")
     als_model = ALS(n_factors=20, reg=10.0, n_epochs=30, seed=42)
-    als_model.fit(R_train, R_val=R_test)
+    als_model.fit(R_train, R_val=R_val)
     return als_model
 
 
 def train_baseline():
     print("\n--- Entrenando Baseline ---")
     baseline_model = Baseline(damping=10.0)
-    baseline_model.fit(R_train, R_val=R_test)
+    baseline_model.fit(R_train, R_val=R_val)
     return baseline_model
 
 
@@ -68,7 +68,7 @@ def save_and_plot_convergence(sgd_model, als_model, baseline_model, output_dir="
 
     n_epochs = len(sgd_model.history['train_rmse'])
     base_train = baseline_model.history['train_rmse'][0]
-    base_test = baseline_model.history['val_rmse'][0]
+    base_val = baseline_model.history['val_rmse'][0]
     base_time = baseline_model.history['epoch_time'][0]
 
     for epoch in range(1, n_epochs + 1):
@@ -77,21 +77,21 @@ def save_and_plot_convergence(sgd_model, als_model, baseline_model, output_dir="
             "method": "SGD",
             "epoch": epoch,
             "train_rmse": sgd_model.history['train_rmse'][idx],
-            "test_rmse": sgd_model.history['val_rmse'][idx],
+            "val_rmse": sgd_model.history['val_rmse'][idx],
             "epoch_time": sgd_model.history['epoch_time'][idx]
         })
         rows.append({
             "method": "ALS",
             "epoch": epoch,
             "train_rmse": als_model.history['train_rmse'][idx],
-            "test_rmse": als_model.history['val_rmse'][idx],
+            "val_rmse": als_model.history['val_rmse'][idx],
             "epoch_time": als_model.history['epoch_time'][idx]
         })
         rows.append({
             "method": "Baseline",
             "epoch": epoch,
             "train_rmse": base_train,
-            "test_rmse": base_test,
+            "val_rmse": base_val,
             "epoch_time": base_time
         })
 
@@ -104,14 +104,14 @@ def save_and_plot_convergence(sgd_model, als_model, baseline_model, output_dir="
 
     for method, color in [("SGD", "tab:blue"), ("ALS", "tab:orange"), ("Baseline", "tab:green")]:
         data = df[df["method"] == method].sort_values("epoch")
-        plt.plot(data["epoch"], data["test_rmse"], marker="o", markersize=4,
-                 linewidth=2, color=color, label=f"{method} (Test RMSE)")
+        plt.plot(data["epoch"], data["val_rmse"], marker="o", markersize=4,
+                 linewidth=2, color=color, label=f"{method} (Val RMSE)")
         plt.plot(data["epoch"], data["train_rmse"], linestyle="--",
                  linewidth=1.5, color=color, alpha=0.7, label=f"{method} (Train RMSE)")
 
     plt.xlabel("Época")
     plt.ylabel("RMSE")
-    plt.title("Convergencia por época: Train RMSE vs Test RMSE")
+    plt.title("Convergencia por época: Train RMSE vs Validation RMSE")
     plt.grid(True, alpha=0.3)
     plt.legend()
     plt.tight_layout()
